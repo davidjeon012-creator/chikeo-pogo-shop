@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CHIKEO POGO | 별의모래 & 포켓코인 대행</title>
-  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --bg-dark: #070b14;
@@ -213,23 +212,19 @@
     let selectedProduct = "";
     let selectedPrice = "";
     let pollInterval = null;
-    let sb = null;
 
-    function getDb() {
-      if (sb) return sb;
-      const url = "https://" + "gwvsywxujirmcotdazky" + ".supabase.co";
-      const key = "sb_publishable_xjwn1mcpymoftqAgCpCxUQ_DKp7znA_";
-      if (window.supabase) {
-        sb = window.supabase.createClient(url, key);
-      }
-      return sb;
-    }
+    const API_ENDPOINT = "https://" + "gwvsywxujirmcotdazky" + ".supabase.co/rest/v1/orders";
+    const API_KEY = "sb_publishable_xjwn1mcpymoftqAgCpCxUQ_DKp7znA_";
+    const API_HEADERS = {
+      "apikey": API_KEY,
+      "Authorization": "Bearer " + API_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    };
 
     window.addEventListener("DOMContentLoaded", () => {
       const savedOrderNo = localStorage.getItem("chikeo_order_no");
-      if (savedOrderNo) {
-        startTracking(savedOrderNo);
-      }
+      if (savedOrderNo) startTracking(savedOrderNo);
     });
 
     function selectItem(el, name, price) {
@@ -257,36 +252,37 @@
       const account = document.getElementById('input-account').value.trim();
       if (!kakao || !account) { alert("오픈프로필 링크와 계정 정보를 모두 입력해 주세요."); return; }
 
-      const db = getDb();
-      if (!db) { alert("네트워크 로딩 중입니다. 2초 후 다시 눌러주세요."); return; }
-
       const btn = document.getElementById('submit-btn');
       btn.disabled = true;
       btn.textContent = "접수 중...";
 
       const orderNo = "#" + Math.floor(1000 + Math.random() * 9000);
-      const { error } = await db.from('orders').insert([{
-        order_no: orderNo,
-        product: selectedProduct,
-        price: selectedPrice,
-        kakao_link: kakao,
-        account_info: account,
-        status: '대기중',
-        wait_time: '관리자 확인중'
-      }]);
+      try {
+        const res = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: API_HEADERS,
+          body: JSON.stringify([{
+            order_no: orderNo,
+            product: selectedProduct,
+            price: selectedPrice,
+            kakao_link: kakao,
+            account_info: account,
+            status: '대기중',
+            wait_time: '관리자 확인중'
+          }])
+        });
+        if (!res.ok) throw new Error(await res.text());
 
-      btn.disabled = false;
-      btn.textContent = "신청 접수하기";
-
-      if (error) {
-        alert("접수 중 오류가 발생했습니다: " + error.message);
-        return;
+        localStorage.setItem("chikeo_order_no", orderNo);
+        closeFormModal();
+        startTracking(orderNo);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        alert("접수 오류: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "신청 접수하기";
       }
-
-      localStorage.setItem("chikeo_order_no", orderNo);
-      closeFormModal();
-      startTracking(orderNo);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function startTracking(orderNo) {
@@ -295,39 +291,41 @@
       document.getElementById('t-order-no').textContent = orderNo;
 
       const checkStatus = async () => {
-        const db = getDb();
-        if (!db) return;
-        const { data, error } = await db.from('orders').select('*').eq('order_no', orderNo).single();
-        if (error || !data) return;
+        try {
+          const res = await fetch(`${API_ENDPOINT}?order_no=eq.${encodeURIComponent(orderNo)}&select=*`, { headers: API_HEADERS });
+          const rows = await res.json();
+          if (!rows || rows.length === 0) return;
+          const data = rows[0];
 
-        document.getElementById('t-product').textContent = `${data.product} (${data.price})`;
-        document.getElementById('t-wait-time').textContent = data.wait_time;
+          document.getElementById('t-product').textContent = `${data.product} (${data.price})`;
+          document.getElementById('t-wait-time').textContent = data.wait_time;
 
-        const badge = document.getElementById('tracker-badge');
-        const title = document.getElementById('tracker-title');
-        const desc = document.getElementById('tracker-desc');
-        const warn = document.getElementById('tracker-warning');
+          const badge = document.getElementById('tracker-badge');
+          const title = document.getElementById('tracker-title');
+          const desc = document.getElementById('tracker-desc');
+          const warn = document.getElementById('tracker-warning');
 
-        if (data.status === '대기중') {
-          card.className = "tracker-card";
-          badge.textContent = "⏳ 관리자 승인 대기중";
-          title.textContent = "신청이 접수되었습니다!";
-          desc.textContent = "관리자가 신청 내역을 확인 중입니다. 승인 시 화면이 자동으로 바뀝니다.";
-          warn.style.display = "none";
-        } else if (data.status === '승인됨') {
-          card.className = "tracker-card approved";
-          badge.textContent = "🚀 접수 완료 · 작업 진행중";
-          title.textContent = "접수가 승인되었습니다!";
-          desc.textContent = "작업이 배정되어 진행 중입니다. 완료 시 입력하신 오픈프로필로 연락드립니다.";
-          warn.style.display = "block";
-        } else if (data.status === '완료됨') {
-          card.className = "tracker-card completed";
-          badge.textContent = "✅ 작업 최종 완료";
-          title.textContent = "요청하신 작업이 완료되었습니다!";
-          desc.textContent = "입력하신 카카오톡 오픈프로필로 완료 안내를 보내드렸습니다. 확인 후 접속해 주세요!";
-          warn.style.display = "none";
-          clearInterval(pollInterval);
-        }
+          if (data.status === '대기중') {
+            card.className = "tracker-card";
+            badge.textContent = "⏳ 관리자 승인 대기중";
+            title.textContent = "신청이 접수되었습니다!";
+            desc.textContent = "관리자가 신청 내역을 확인 중입니다. 승인 시 화면이 자동으로 바뀝니다.";
+            warn.style.display = "none";
+          } else if (data.status === '승인됨') {
+            card.className = "tracker-card approved";
+            badge.textContent = "🚀 접수 완료 · 작업 진행중";
+            title.textContent = "접수가 승인되었습니다!";
+            desc.textContent = "작업이 배정되어 진행 중입니다. 완료 시 입력하신 오픈프로필로 연락드립니다.";
+            warn.style.display = "block";
+          } else if (data.status === '완료됨') {
+            card.className = "tracker-card completed";
+            badge.textContent = "✅ 작업 최종 완료";
+            title.textContent = "요청하신 작업이 완료되었습니다!";
+            desc.textContent = "입력하신 카카오톡 오픈프로필로 완료 안내를 보내드렸습니다. 확인 후 접속해 주세요!";
+            warn.style.display = "none";
+            clearInterval(pollInterval);
+          }
+        } catch (e) {}
       };
 
       await checkStatus();
