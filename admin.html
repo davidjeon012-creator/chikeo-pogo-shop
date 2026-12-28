@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>사장님 전용 주문 관리 페이지</title>
-  <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; }
     body { background: #090d16; color: #f8fafc; padding: 20px 16px; }
@@ -44,67 +43,77 @@
   </div>
 
   <script>
-    let sb = null;
-    function getDb() {
-      if (sb) return sb;
-      const url = "https://" + "gwvsywxujirmcotdazky" + ".supabase.co";
-      const key = "sb_publishable_xjwn1mcpymoftqAgCpCxUQ_DKp7znA_";
-      if (window.supabase) {
-        sb = window.supabase.createClient(url, key);
-      }
-      return sb;
-    }
+    const API_ENDPOINT = "https://" + "gwvsywxujirmcotdazky" + ".supabase.co/rest/v1/orders";
+    const API_KEY = "sb_publishable_xjwn1mcpymoftqAgCpCxUQ_DKp7znA_";
+    const API_HEADERS = {
+      "apikey": API_KEY,
+      "Authorization": "Bearer " + API_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    };
 
     async function loadOrders() {
-      const db = getDb();
       const listEl = document.getElementById('order-list');
-      if (!db) { listEl.innerHTML = "연결 초기화 중..."; return; }
+      try {
+        const res = await fetch(`${API_ENDPOINT}?select=*&order=id.desc`, { headers: API_HEADERS });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
 
-      const { data, error } = await db.from('orders').select('*').order('id', { ascending: false });
-      if (error) { listEl.innerHTML = "오류: " + error.message; return; }
-      if (!data || data.length === 0) { listEl.innerHTML = "<p style='color:#94a3b8; text-align:center; padding:40px 0;'>아직 접수된 주문이 없습니다.</p>"; return; }
+        if (!data || data.length === 0) {
+          listEl.innerHTML = "<p style='color:#94a3b8; text-align:center; padding:40px 0;'>아직 접수된 주문이 없습니다.</p>";
+          return;
+        }
 
-      listEl.innerHTML = data.map(o => {
-        let cardCls = "waiting", pillCls = "st-wait";
-        if (o.status === "승인됨") { cardCls = "approved"; pillCls = "st-app"; }
-        if (o.status === "완료됨") { cardCls = "completed"; pillCls = "st-done"; }
+        listEl.innerHTML = data.map(o => {
+          let cardCls = "waiting", pillCls = "st-wait";
+          if (o.status === "승인됨") { cardCls = "approved"; pillCls = "st-app"; }
+          if (o.status === "완료됨") { cardCls = "completed"; pillCls = "st-done"; }
 
-        return `
-          <div class="order-card ${cardCls}">
-            <div class="top-row">
-              <span class="order-no">${o.order_no} · ${o.product} (${o.price})</span>
-              <span class="status-pill ${pillCls}">${o.status}</span>
+          return `
+            <div class="order-card ${cardCls}">
+              <div class="top-row">
+                <span class="order-no">${o.order_no} · ${o.product} (${o.price})</span>
+                <span class="status-pill ${pillCls}">${o.status}</span>
+              </div>
+              <div class="info-box">
+                <div><strong>계정 정보:</strong> <span class="account-text">${o.account_info}</span></div>
+                <div><strong>대기 시간:</strong> ${o.wait_time}</div>
+                <div><strong>오픈프로필:</strong> <a href="${o.kakao_link}" target="_blank" style="color:#38bdf8;">${o.kakao_link}</a></div>
+              </div>
+              <div class="action-row">
+                <a href="${o.kakao_link}" target="_blank" class="btn btn-kakao">💬 고객 톡 열기</a>
+                <input type="text" class="time-input" id="time-${o.id}" placeholder="대기시간 (예: 약 40분)" value="${o.wait_time === '관리자 확인중' ? '' : o.wait_time}">
+                <button class="btn btn-approve" onclick="updateOrder(${o.id}, '승인됨')">✅ 승인 (접속금지 띄우기)</button>
+                <button class="btn btn-done" onclick="updateOrder(${o.id}, '완료됨')">🎉 작업 완료</button>
+                <button class="btn btn-del" onclick="deleteOrder(${o.id})">삭제</button>
+              </div>
             </div>
-            <div class="info-box">
-              <div><strong>계정 정보:</strong> <span class="account-text">${o.account_info}</span></div>
-              <div><strong>대기 시간:</strong> ${o.wait_time}</div>
-              <div><strong>오픈프로필:</strong> <a href="${o.kakao_link}" target="_blank" style="color:#38bdf8;">${o.kakao_link}</a></div>
-            </div>
-            <div class="action-row">
-              <a href="${o.kakao_link}" target="_blank" class="btn btn-kakao">💬 고객 톡 열기</a>
-              <input type="text" class="time-input" id="time-${o.id}" placeholder="대기시간 (예: 약 40분)" value="${o.wait_time === '관리자 확인중' ? '' : o.wait_time}">
-              <button class="btn btn-approve" onclick="updateOrder(${o.id}, '승인됨')">✅ 승인 (접속금지 띄우기)</button>
-              <button class="btn btn-done" onclick="updateOrder(${o.id}, '완료됨')">🎉 작업 완료</button>
-              <button class="btn btn-del" onclick="deleteOrder(${o.id})">삭제</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      } catch (err) {
+        listEl.innerHTML = "오류: " + err.message;
+      }
     }
 
     async function updateOrder(id, newStatus) {
-      const db = getDb();
       const waitTime = document.getElementById(`time-${id}`).value.trim() || "즉시 진행";
-      const { error } = await db.from('orders').update({ status: newStatus, wait_time: waitTime }).eq('id', id);
-      if (error) { alert("업데이트 오류: " + error.message); return; }
-      alert(newStatus === '승인됨' ? "승인 완료! 고객 화면에 접속 금지 안내가 표시됩니다." : "작업 완료 처리되었습니다! 고객 오픈톡을 열어 완료 메시지를 보내주세요.");
-      loadOrders();
+      try {
+        const res = await fetch(`${API_ENDPOINT}?id=eq.${id}`, {
+          method: "PATCH",
+          headers: API_HEADERS,
+          body: JSON.stringify({ status: newStatus, wait_time: waitTime })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        alert(newStatus === '승인됨' ? "승인 완료! 고객 화면에 접속 금지 안내가 표시됩니다." : "작업 완료 처리되었습니다! 고객 오픈톡을 열어 완료 메시지를 보내주세요.");
+        loadOrders();
+      } catch (err) {
+        alert("업데이트 오류: " + err.message);
+      }
     }
 
     async function deleteOrder(id) {
       if (!confirm("이 주문 기록을 삭제하시겠습니까?")) return;
-      const db = getDb();
-      await db.from('orders').delete().eq('id', id);
+      await fetch(`${API_ENDPOINT}?id=eq.${id}`, { method: "DELETE", headers: API_HEADERS });
       loadOrders();
     }
 
