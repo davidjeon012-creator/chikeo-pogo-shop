@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사장님 전용 주문 관리 페이지</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; }
+    body { background: #090d16; color: #f8fafc; padding: 20px 16px; }
+    .container { max-width: 680px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #1e293b; }
+    header h1 { font-size: 1.35rem; font-weight: 900; color: #38bdf8; }
+    .refresh-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .order-card { background: #131c31; border: 1px solid #334155; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .order-card.waiting { border-left: 5px solid #fbbf24; }
+    .order-card.approved { border-left: 5px solid #38bdf8; }
+    .order-card.completed { border-left: 5px solid #10b981; opacity: 0.75; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .order-no { font-weight: 900; font-size: 1.05rem; color: #fff; }
+    .status-pill { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+    .st-wait { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+    .st-app { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .st-done { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+    .info-box { background: #090d16; padding: 12px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 12px; line-height: 1.6; border: 1px solid #1e293b; }
+    .info-box strong { color: #94a3b8; display: inline-block; width: 85px; }
+    .account-text { color: #fca5a5; font-weight: 700; word-break: break-all; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .time-input { flex: 1; min-width: 120px; background: #090d16; border: 1px solid #334155; color: #fff; padding: 10px; border-radius: 10px; font-size: 0.88rem; }
+    .btn { padding: 10px 14px; border: none; border-radius: 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+    .btn-kakao { background: #fee500; color: #191919; }
+    .btn-approve { background: #38bdf8; color: #0f172a; }
+    .btn-done { background: #10b981; color: #0f172a; }
+    .btn-del { background: #334155; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🛠️ 치크봇 주문 관리 패널</h1>
+      <button class="refresh-btn" onclick="loadOrders()">🔄 새로고침</button>
+    </header>
+    <div id="order-list">주문 내역을 불러오는 중...</div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_KEY = "sb_publishable_xjwn1mcpymoftqAgCpCxUQ_DKp7znA_";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function loadOrders() {
+      const { data, error } = await sb.from('orders').select('*').order('id', { ascending: false });
+      const listEl = document.getElementById('order-list');
+      if (error) { listEl.innerHTML = "오류: " + error.message; return; }
+      if (!data || data.length === 0) { listEl.innerHTML = "<p style='color:#94a3b8; text-align:center; padding:40px 0;'>아직 접수된 주문이 없습니다.</p>"; return; }
+
+      listEl.innerHTML = data.map(o => {
+        let cardCls = "waiting", pillCls = "st-wait";
+        if (o.status === "승인됨") { cardCls = "approved"; pillCls = "st-app"; }
+        if (o.status === "완료됨") { cardCls = "completed"; pillCls = "st-done"; }
+
+        return `
+          <div class="order-card ${cardCls}">
+            <div class="top-row">
+              <span class="order-no">${o.order_no} · ${o.product} (${o.price})</span>
+              <span class="status-pill ${pillCls}">${o.status}</span>
+            </div>
+            <div class="info-box">
+              <div><strong>계정 정보:</strong> <span class="account-text">${o.account_info}</span></div>
+              <div><strong>대기 시간:</strong> ${o.wait_time}</div>
+              <div><strong>오픈프로필:</strong> <a href="${o.kakao_link}" target="_blank" style="color:#38bdf8;">${o.kakao_link}</a></div>
+            </div>
+            <div class="action-row">
+              <a href="${o.kakao_link}" target="_blank" class="btn btn-kakao">💬 고객 톡 열기</a>
+              <input type="text" class="time-input" id="time-${o.id}" placeholder="대기시간 (예: 약 40분)" value="${o.wait_time === '관리자 확인중' ? '' : o.wait_time}">
+              <button class="btn btn-approve" onclick="updateOrder(${o.id}, '승인됨')">✅ 승인 (접속금지 띄우기)</button>
+              <button class="btn btn-done" onclick="updateOrder(${o.id}, '완료됨')">🎉 작업 완료</button>
+              <button class="btn btn-del" onclick="deleteOrder(${o.id})">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updateOrder(id, newStatus) {
+      const waitTime = document.getElementById(`time-${id}`).value.trim() || "즉시 진행";
+      const { error } = await sb.from('orders').update({ status: newStatus, wait_time: waitTime }).eq('id', id);
+      if (error) { alert("업데이트 오류: " + error.message); return; }
+      alert(newStatus === '승인됨' ? "승인 완료! 고객 화면에 접속 금지 안내가 표시됩니다." : "작업 완료 처리되었습니다! 고객 오픈톡을 열어 완료 메시지를 보내주세요.");
+      loadOrders();
+    }
+
+    async function deleteOrder(id) {
+      if (!confirm("이 주문 기록을 삭제하시겠습니까?")) return;
+      await sb.from('orders').delete().eq('id', id);
+      loadOrders();
+    }
+
+    loadOrders();
+    setInterval(loadOrders, 5000);
+  </script>
+</body>
+</html>
