@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>사장님 전용 주문 관리 페이지</title>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; }
     body { background: #090d16; color: #f8fafc; padding: 20px 16px; }
@@ -44,13 +44,23 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://supabase.co";
-    const SUPABASE_KEY = "sb_publishable_xjwn1mcpymoftqAgCpCxUQ_DKp7znA_";
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let sb = null;
+    function getDb() {
+      if (sb) return sb;
+      const url = "https://" + "gwvsywxujirmcotdazky" + ".supabase.co";
+      const key = "sb_publishable_xjwn1mcpymoftqAgCpCxUQ_DKp7znA_";
+      if (window.supabase) {
+        sb = window.supabase.createClient(url, key);
+      }
+      return sb;
+    }
 
     async function loadOrders() {
-      const { data, error } = await sb.from('orders').select('*').order('id', { ascending: false });
+      const db = getDb();
       const listEl = document.getElementById('order-list');
+      if (!db) { listEl.innerHTML = "연결 초기화 중..."; return; }
+
+      const { data, error } = await db.from('orders').select('*').order('id', { ascending: false });
       if (error) { listEl.innerHTML = "오류: " + error.message; return; }
       if (!data || data.length === 0) { listEl.innerHTML = "<p style='color:#94a3b8; text-align:center; padding:40px 0;'>아직 접수된 주문이 없습니다.</p>"; return; }
 
@@ -83,8 +93,9 @@
     }
 
     async function updateOrder(id, newStatus) {
+      const db = getDb();
       const waitTime = document.getElementById(`time-${id}`).value.trim() || "즉시 진행";
-      const { error } = await sb.from('orders').update({ status: newStatus, wait_time: waitTime }).eq('id', id);
+      const { error } = await db.from('orders').update({ status: newStatus, wait_time: waitTime }).eq('id', id);
       if (error) { alert("업데이트 오류: " + error.message); return; }
       alert(newStatus === '승인됨' ? "승인 완료! 고객 화면에 접속 금지 안내가 표시됩니다." : "작업 완료 처리되었습니다! 고객 오픈톡을 열어 완료 메시지를 보내주세요.");
       loadOrders();
@@ -92,12 +103,15 @@
 
     async function deleteOrder(id) {
       if (!confirm("이 주문 기록을 삭제하시겠습니까?")) return;
-      await sb.from('orders').delete().eq('id', id);
+      const db = getDb();
+      await db.from('orders').delete().eq('id', id);
       loadOrders();
     }
 
-    loadOrders();
-    setInterval(loadOrders, 5000);
+    window.addEventListener("DOMContentLoaded", () => {
+      loadOrders();
+      setInterval(loadOrders, 5000);
+    });
   </script>
 </body>
 </html>
