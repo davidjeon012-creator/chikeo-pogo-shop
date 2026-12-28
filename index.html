@@ -415,146 +415,16 @@
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div class="top-pill"><span class="pulse-dot"></span> 실시간 자동 파밍 & 충전 가동중</div>
-      <h1>✨ 별의모래 & 포켓코인 대행</h1>
-      <p>원하시는 단품 선택 후 약관 동의 시 대기 순번이 배정됩니다.</p>
-    </header>
-
-    <section class="status-card">
-      <div class="status-header">
-        <span>📡 실시간 작업 대기열 현황</span>
-        <span class="live-badge">● 정상 접수중</span>
-      </div>
-      <div class="status-grid">
-        <div class="status-box">
-          <div class="status-label">앞선 대기 인원</div>
-          <div class="status-value highlight-blue" id="queue-ahead">2명</div>
-        </div>
-        <div class="status-box">
-          <div class="status-label">고객님 예상 순번</div>
-          <div class="status-value highlight-gold" id="queue-turn">3번</div>
-        </div>
-        <div class="status-box">
-          <div class="status-label">예상 대기 시간</div>
-          <div class="status-value" id="queue-time">상품 선택시 표시</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>🪙 포켓코인 충전 (단품 선택)</h2>
-      <div class="option-list">
-        <div class="option-item coin" onclick="selectItem(this, '포켓코인 600개', '2,500원', '약 15~30분')">
-          <div><span class="item-title">600 코인</span><span class="item-sub">기본 500 + 보너스 100</span></div>
-          <span class="item-price coin-price">2,500원</span>
-        </div>
-        <div class="option-item coin" onclick="selectItem(this, '포켓코인 1,300개', '5,000원', '약 15~30분')">
-          <div><span class="item-title">1,300 코인</span><span class="item-sub">기본 1,200 + 보너스 100</span></div>
-          <span class="item-price coin-price">5,000원</span>
-        </div>
-        <div class="option-item coin" onclick="selectItem(this, '포켓코인 2,700개', '9,500원', '약 15~30분')">
-          <div><span class="item-title">2,700 코인</span><span class="item-sub">기본 2,500 + 보너스 200</span></div>
-          <span class="item-price coin-price">9,500원</span>
-        </div>
-        <div class="option-item coin" onclick="selectItem(this, '포켓코인 5,600개', '18,000원', '약 15~30분')">
-          <div><span class="item-title">5,600 코인</span><span class="item-sub">기본 5,200 + 보너스 400</span></div>
-          <span class="item-price coin-price">18,000원</span>
-        </div>
-        <div class="option-item coin" onclick="selectItem(this, '포켓코인 15,500개', '45,000원', '약 15~30분')">
-          <div><span class="item-title">15,500 코인<span class="badge">최고 효율</span></span><span class="item-sub">기본 14,500 + 보너스 1,000</span></div>
-          <span class="item-price coin-price">45,000원</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>✨ 별의모래 대리 파밍 (단품 선택)</h2>
-      <div class="option-list">
-        <div class="option-item" onclick="selectItem(this, '별의모래 300만', '4,000원', '약 1~2시간')">
-          <span class="item-title">300만 모래</span><span class="item-price">4,000원</span>
-        </div>
-        <div class="option-item" onclick="selectItem(this, '별의모래 400만', '5,000원', '약 1.5~2.5시간')">
-          <span class="item-title">400만 모래</span><span class="item-price">5,000원</span>
-        </div>
-        <div class="option-item" onclick="selectItem(this, '별의모래 700만', '7,500원', '약 2.5~4시간')">
-          <span class="item-title">700만 모래</span><span class="item-price">7,500원</span>
-        </div>
-        <div class="option-item" onclick="selectItem(this, '별의모래 1,000만', '10,000원', '약 4~6시간')">
-          <span class="item-title">1,000만 모래</span><span class="item-price">10,000원</span>
-        </div>
-        <div class="option-item" onclick="selectItem(this, '별의모래 1,500만', '14,500원', '약 6~9시간')">
-          <span class="item-title">1,500만 모래</span><span class="item-price">14,500원</span>
-        </div>
-        <div class="option-item" onclick="selectItem(this, '별의모래 2,000만', '19,000원', '약 8~12시간')">
-          <span class="item-title">2,000만 모래</span><span class="item-price">19,000원</span>
-        </div>
-        <div class="option-item" onclick="selectItem(this, '별의모래 3,000만', '28,000원', '약 12~18시간')">
-          <span class="item-title">3,000만 모래<span class="badge">최고 효율</span></span><span class="item-price">28,000원</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>📜 서비스 이용 약관 및 주의사항</h2>
-      <div class="terms-box">
-        <p>본 서비스를 신청하고 입금하시는 경우, 아래 모든 약관에 동의한 것으로 간주합니다.</p>
-        <h3>제1조 (계정 정지 및 제재에 대한 책임)</h3>
-        <p>1. 본 작업(모래 파밍 및 코인 대리 충전)은 게임사의 약관에 위배될 수 있는 비공식 대리 진행 방식으로 이루어집니다.</p>
-        <p>2. 작업 중 또는 완료 이후 발생하는 계정의 일시·영구 정지, 코인 회수 및 기타 불이익에 대해 작업자는 책임을 지지 않으며, 환불 및 보상은 불가합니다.</p>
-        <p>3. 작업 전후 안내되는 쿨다운(대기 시간) 수칙을 반드시 준수해 주시기 바랍니다.</p>
-        <h3>제2조 (작업 중 무단 접속 금지 및 기간 연장)</h3>
-        <p>1. 모래 파밍 및 코인 충전이 진행되는 동안 의뢰인은 해당 계정에 임의로 접속(로그인)해서는 안 됩니다.</p>
-        <p>2. 중간 접속으로 인한 위치 충돌, 결제 오류 및 작업 중단 시 전체 작업 기간이 연장될 수 있습니다.</p>
-        <h3>제3조 (중간 접속 시 추가 요금 및 정산 규정)</h3>
-        <p>1. 모래 파밍 중 의뢰인의 임의 접속 확인 시 재작업을 위해 <strong>남은 수량 100만 모래당 1,000원의 추가 요금</strong>이 발생합니다. (100만 미만 올림 계산)</p>
-        <p>2. 추가 요금 납부를 원하지 않으실 경우 작업은 즉시 종료되며, <strong>중간 접속 시점까지 확보된 모래 수량만 수령</strong>하는 것으로 거래가 완료됩니다.</p>
-        <p>3. 대량 할인 단가 적용 후 조기 종료 시 달성된 소량 구간의 정상 단가를 기준으로 재산정하므로 미달성 잔여 수량 환불은 불가합니다.</p>
-        <h3>제4조 (환불 및 취소 규정)</h3>
-        <p>1. 작업 시작 후 단순 변심 및 의뢰인 귀책사유(중간 접속, 비밀번호 변경, 2차 인증 차단 등)로 인한 환불은 불가능합니다.</p>
-      </div>
-      <div class="agree-box" onclick="document.getElementById('agree').click()">
-        <input type="checkbox" id="agree" onclick="event.stopPropagation()">
-        <label for="agree">위 이용 약관을 모두 확인했으며 이에 동의합니다.</label>
-      </div>
-    </section>
-  </div>
-
-  <div class="bottom-bar">
-    <div class="bottom-inner">
-      <div class="selected-summary">
-        <span>선택: <strong id="selected-name">상품을 선택해 주세요</strong></span>
-        <strong id="selected-price">0원</strong>
-      </div>
-      <button type="button" class="pay-btn" onclick="openStartModal()">💬 결제 문의하기</button>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="start-modal">
-    <div class="modal-box">
-      <div class="modal-icon">🚀</div>
-      <div class="modal-title" id="modal-title-text">고객님의 별모작이 시작되었습니다!</div>
-      <p class="modal-desc">접수 및 순번 배정이 완료되었습니다.<br>1:1 오픈채팅에서 입금 확인 후 즉시 작업이 진행됩니다.</p>
-      <div class="modal-info-box">
-        <div>선택 상품: <strong id="modal-product">-</strong></div>
-        <div style="margin-top:4px;">배정 순번: <strong id="modal-turn">3번</strong> / 예상 소요: <strong id="modal-time">-</strong></div>
-      </div>
-      <button type="button" class="modal-confirm-btn" onclick="goChat()">1:1 오픈채팅방으로 이동하기</button>
-    </div>
-  </div>
-
   <script>
     const KAKAO_OPEN_CHAT_URL = "https://kakao.com";
-    const CURRENT_WAITING_COUNT = 2;
+    const CURRENT_WAITING_COUNT = 0;
 
     let selectedProduct = "";
     let selectedPrice = "";
     let selectedEstTime = "";
 
     document.getElementById('queue-ahead').textContent = CURRENT_WAITING_COUNT + "명";
-    document.getElementById('queue-turn').textContent = (CURRENT_WAITING_COUNT + 1) + "번";
+    document.getElementById('queue-turn').textContent = (CURRENT_WAITING_COUNT + 1) + "번 (즉시 가능)";
 
     function selectItem(el, name, price, estTime) {
       document.querySelectorAll('.option-item').forEach(item => item.classList.remove('selected'));
@@ -585,7 +455,7 @@
         : "고객님의 별모작이 시작되었습니다!";
 
       document.getElementById('modal-product').textContent = `${selectedProduct} (${selectedPrice})`;
-      document.getElementById('modal-turn').textContent = (CURRENT_WAITING_COUNT + 1) + "번 (앞선 대기 " + CURRENT_WAITING_COUNT + "명)";
+      document.getElementById('modal-turn').textContent = (CURRENT_WAITING_COUNT + 1) + "번 (대기 없음 · 즉시 시작)";
       document.getElementById('modal-time').textContent = selectedEstTime;
 
       document.getElementById('start-modal').style.display = "flex";
