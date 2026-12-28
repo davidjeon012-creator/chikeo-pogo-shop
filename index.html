@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CHIKEO POGO | 별의모래 & 포켓코인 대행</title>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --bg-dark: #070b14;
@@ -210,13 +210,20 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://supabase.co";
-    const SUPABASE_KEY = "sb_publishable_xjwn1mcpymoftqAgCpCxUQ_DKp7znA_";
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
     let selectedProduct = "";
     let selectedPrice = "";
     let pollInterval = null;
+    let sb = null;
+
+    function getDb() {
+      if (sb) return sb;
+      const url = "https://" + "gwvsywxujirmcotdazky" + ".supabase.co";
+      const key = "sb_publishable_xjwn1mcpymoftqAgCpCxUQ_DKp7znA_";
+      if (window.supabase) {
+        sb = window.supabase.createClient(url, key);
+      }
+      return sb;
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       const savedOrderNo = localStorage.getItem("chikeo_order_no");
@@ -250,12 +257,15 @@
       const account = document.getElementById('input-account').value.trim();
       if (!kakao || !account) { alert("오픈프로필 링크와 계정 정보를 모두 입력해 주세요."); return; }
 
+      const db = getDb();
+      if (!db) { alert("네트워크 로딩 중입니다. 2초 후 다시 눌러주세요."); return; }
+
       const btn = document.getElementById('submit-btn');
       btn.disabled = true;
       btn.textContent = "접수 중...";
 
       const orderNo = "#" + Math.floor(1000 + Math.random() * 9000);
-      const { error } = await sb.from('orders').insert([{
+      const { error } = await db.from('orders').insert([{
         order_no: orderNo,
         product: selectedProduct,
         price: selectedPrice,
@@ -285,7 +295,9 @@
       document.getElementById('t-order-no').textContent = orderNo;
 
       const checkStatus = async () => {
-        const { data, error } = await sb.from('orders').select('*').eq('order_no', orderNo).single();
+        const db = getDb();
+        if (!db) return;
+        const { data, error } = await db.from('orders').select('*').eq('order_no', orderNo).single();
         if (error || !data) return;
 
         document.getElementById('t-product').textContent = `${data.product} (${data.price})`;
