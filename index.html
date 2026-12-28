@@ -4,465 +4,329 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CHIKEO POGO | 별의모래 & 포켓코인 대행</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
       --bg-dark: #070b14;
-      --card-bg: rgba(20, 29, 47, 0.78);
+      --card-bg: rgba(20, 29, 47, 0.82);
       --border-color: rgba(148, 163, 184, 0.16);
       --accent-blue: #38bdf8;
       --accent-gold: #fbbf24;
       --accent-green: #10b981;
+      --accent-red: #ef4444;
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: radial-gradient(circle at top center, #132240 0%, var(--bg-dark) 55%); color: var(--text-main); line-height: 1.6; padding-bottom: 120px; min-height: 100vh; }
+    .container { max-width: 540px; margin: 0 auto; padding: 22px 16px; }
+    header { text-align: center; padding: 16px 0 20px; }
+    .top-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); color: var(--accent-blue); font-size: 0.78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; }
+    .pulse-dot { width: 8px; height: 8px; background: var(--accent-green); border-radius: 50%; box-shadow: 0 0 8px var(--accent-green); animation: pulse 1.5s infinite; }
+    header h1 { font-size: 1.7rem; font-weight: 900; background: linear-gradient(135deg, #ffffff 30%, #7dd3fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px; }
+    header p { color: var(--text-sub); font-size: 0.88rem; }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
+    .tracker-card { display: none; background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98)); border: 2px solid var(--accent-blue); border-radius: 20px; padding: 22px 18px; margin-bottom: 20px; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.6); animation: popUp 0.3s ease; }
+    .tracker-card.approved { border-color: var(--accent-red); background: linear-gradient(145deg, rgba(69, 10, 10, 0.85), rgba(15, 23, 42, 0.98)); }
+    .tracker-card.completed { border-color: var(--accent-green); background: linear-gradient(145deg, rgba(6, 78, 59, 0.85), rgba(15, 23, 42, 0.98)); }
+    .tracker-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; margin-bottom: 10px; background: rgba(56, 189, 248, 0.2); color: var(--accent-blue); }
+    .tracker-card.approved .tracker-badge { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .tracker-card.completed .tracker-badge { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+    .tracker-title { font-size: 1.25rem; font-weight: 900; margin-bottom: 8px; color: #fff; }
+    .tracker-warning { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.5); color: #fecaca; font-weight: 800; font-size: 0.95rem; padding: 12px; border-radius: 12px; margin: 12px 0; }
+    .tracker-meta { font-size: 0.85rem; color: #cbd5e1; background: rgba(7, 11, 20, 0.7); padding: 12px; border-radius: 12px; margin-top: 10px; }
 
-    body {
-      background: radial-gradient(circle at top center, #132240 0%, var(--bg-dark) 55%);
-      color: var(--text-main);
-      line-height: 1.6;
-      padding-bottom: 130px;
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 24px 16px;
-    }
-
-    header {
-      text-align: center;
-      padding: 20px 0 22px;
-      animation: fadeInDown 0.6s ease;
-    }
-
-    .top-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      color: var(--accent-blue);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      background: var(--accent-green);
-      border-radius: 50%;
-      box-shadow: 0 0 8px var(--accent-green);
-      animation: pulse 1.5s infinite;
-    }
-
-    header h1 {
-      font-size: 1.75rem;
-      font-weight: 900;
-      background: linear-gradient(135deg, #ffffff 30%, #7dd3fc 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      letter-spacing: -0.5px;
-      margin-bottom: 6px;
-    }
-
-    header p {
-      color: var(--text-sub);
-      font-size: 0.9rem;
-    }
-
-    .status-card {
-      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(12px);
-    }
-
-    .status-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      font-weight: 700;
-    }
-
-    .live-badge {
-      color: var(--accent-green);
-      font-size: 0.75rem;
-      background: rgba(16, 185, 129, 0.12);
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .status-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      text-align: center;
-    }
-
-    .status-box {
-      background: rgba(7, 11, 20, 0.65);
-      padding: 12px 8px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-    }
-
-    .status-label {
-      font-size: 0.74rem;
-      color: var(--text-sub);
-      margin-bottom: 4px;
-    }
-
-    .status-value {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .status-value.highlight-blue { color: var(--accent-blue); }
-    .status-value.highlight-gold { color: var(--accent-gold); }
-
-    .card {
-      background: var(--card-bg);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 18px;
-      border: 1px solid var(--border-color);
-      backdrop-filter: blur(10px);
-    }
-
-    .card h2 {
-      font-size: 1.12rem;
-      font-weight: 800;
-      color: #f1f5f9;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .option-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .option-item {
-      position: relative;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      background: rgba(10, 15, 28, 0.85);
-      border-radius: 14px;
-      border: 1.5px solid var(--border-color);
-      cursor: pointer;
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
-      user-select: none;
-    }
-
-    .option-item:active {
-      transform: scale(0.96);
-    }
-
-    .option-item.selected {
-      border-color: var(--accent-blue);
-      background: rgba(56, 189, 248, 0.14);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
-      transform: translateY(-2px);
-    }
-
-    .option-item.selected.coin {
-      border-color: var(--accent-gold);
-      background: rgba(251, 191, 36, 0.14);
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.22);
-    }
-
-    .item-title {
-      font-weight: 700;
-      font-size: 1.02rem;
-      color: #f8fafc;
-    }
-
-    .item-sub {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--text-sub);
-      margin-top: 2px;
-    }
-
-    .badge {
-      font-size: 0.68rem;
-      background: linear-gradient(135deg, #f59e0b, #fbbf24);
-      color: #0f172a;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 5px;
-      margin-left: 6px;
-      vertical-align: middle;
-    }
-
-    .item-price {
-      font-weight: 800;
-      font-size: 1.12rem;
-      color: var(--accent-blue);
-    }
-
+    .card { background: var(--card-bg); border-radius: 18px; padding: 20px; margin-bottom: 18px; border: 1px solid var(--border-color); backdrop-filter: blur(10px); }
+    .card h2 { font-size: 1.12rem; font-weight: 800; color: #f1f5f9; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .option-list { display: flex; flex-direction: column; gap: 10px; }
+    .option-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: rgba(10, 15, 28, 0.85); border-radius: 14px; border: 1.5px solid var(--border-color); cursor: pointer; transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background-color 0.2s; user-select: none; }
+    .option-item:active { transform: scale(0.96); }
+    .option-item.selected { border-color: var(--accent-blue); background: rgba(56, 189, 248, 0.14); box-shadow: 0 0 18px rgba(56, 189, 248, 0.22); transform: translateY(-2px); }
+    .option-item.selected.coin { border-color: var(--accent-gold); background: rgba(251, 191, 36, 0.14); box-shadow: 0 0 18px rgba(251, 191, 36, 0.22); }
+    .item-title { font-weight: 700; font-size: 1.02rem; color: #f8fafc; }
+    .item-sub { display: block; font-size: 0.76rem; color: var(--text-sub); margin-top: 2px; }
+    .badge { font-size: 0.68rem; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #0f172a; font-weight: 900; padding: 2px 7px; border-radius: 5px; margin-left: 6px; }
+    .item-price { font-weight: 800; font-size: 1.12rem; color: var(--accent-blue); }
     .coin-price { color: var(--accent-gold); }
 
-    .terms-box {
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      background: rgba(7, 11, 20, 0.8);
-      padding: 15px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      max-height: 230px;
-      overflow-y: auto;
-    }
-
-    .terms-box h3 {
-      color: #f8fafc;
-      font-size: 0.9rem;
-      margin: 12px 0 4px;
-    }
-
+    .terms-box { font-size: 0.84rem; color: #cbd5e1; background: rgba(7, 11, 20, 0.8); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); max-height: 220px; overflow-y: auto; }
+    .terms-box h3 { color: #f8fafc; font-size: 0.9rem; margin: 12px 0 4px; }
     .terms-box h3:first-child { margin-top: 0; }
     .terms-box p { margin-bottom: 5px; color: var(--text-sub); }
+    .agree-box { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 13px 14px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 12px; cursor: pointer; }
+    .agree-box input { width: 19px; height: 19px; accent-color: var(--accent-blue); }
+    .agree-box label { font-size: 0.9rem; font-weight: 700; color: #e2e8f0; cursor: pointer; }
 
-    .agree-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 14px;
-      padding: 13px 14px;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      border-radius: 12px;
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    .agree-box:active { transform: scale(0.98); }
-
-    .agree-box input {
-      width: 19px;
-      height: 19px;
-      accent-color: var(--accent-blue);
-      cursor: pointer;
-    }
-
-    .agree-box label {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #e2e8f0;
-      cursor: pointer;
-    }
-
-    .bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(10, 15, 28, 0.92);
-      padding: 12px 16px 18px;
-      border-top: 1px solid rgba(148, 163, 184, 0.2);
-      backdrop-filter: blur(14px);
-      z-index: 50;
-    }
-
-    .bottom-inner {
-      max-width: 508px;
-      margin: 0 auto;
-    }
-
-    .selected-summary {
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      margin-bottom: 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10, 15, 28, 0.94); padding: 12px 16px 18px; border-top: 1px solid rgba(148, 163, 184, 0.2); backdrop-filter: blur(14px); z-index: 50; }
+    .bottom-inner { max-width: 508px; margin: 0 auto; }
+    .selected-summary { font-size: 0.84rem; color: #cbd5e1; margin-bottom: 9px; display: flex; justify-content: space-between; }
     .selected-summary strong { color: var(--accent-blue); }
+    .pay-btn { width: 100%; background: linear-gradient(135deg, #fee500 0%, #facc15 100%); color: #191919; font-weight: 900; font-size: 1.05rem; padding: 15px; border: none; border-radius: 14px; cursor: pointer; box-shadow: 0 6px 20px rgba(250, 204, 21, 0.28); transition: transform 0.15s; }
+    .pay-btn:active { transform: scale(0.96); }
 
-    .pay-btn {
-      width: 100%;
-      background: linear-gradient(135deg, #fee500 0%, #facc15 100%);
-      color: #191919;
-      font-weight: 900;
-      font-size: 1.05rem;
-      padding: 15px;
-      border: none;
-      border-radius: 14px;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.28);
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(6px); display: none; justify-content: center; align-items: center; padding: 16px; z-index: 100; }
+    .modal-box { background: #131c31; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 22px; padding: 24px 20px; max-width: 420px; width: 100%; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75); animation: popUp 0.25s ease; }
+    .modal-title { font-size: 1.2rem; font-weight: 900; color: #fff; margin-bottom: 6px; text-align: center; }
+    .modal-sub { font-size: 0.84rem; color: #94a3b8; text-align: center; margin-bottom: 16px; }
+    .form-group { margin-bottom: 13px; text-align: left; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
+    .form-group input, .form-group textarea { width: 100%; background: #070b14; border: 1px solid #334155; color: #fff; padding: 12px; border-radius: 10px; font-size: 0.92rem; outline: none; }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--accent-blue); }
+    .modal-btns { display: flex; gap: 8px; margin-top: 16px; }
+    .btn-cancel { flex: 1; background: #334155; color: #fff; font-weight: 700; padding: 13px; border: none; border-radius: 12px; cursor: pointer; }
+    .btn-submit { flex: 2; background: #38bdf8; color: #0f172a; font-weight: 900; padding: 13px; border: none; border-radius: 12px; cursor: pointer; }
 
-    .pay-btn:active {
-      transform: scale(0.96);
-      box-shadow: 0 2px 10px rgba(250, 204, 21, 0.2);
-    }
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(6px);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      z-index: 100;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .modal-box {
-      background: #131c31;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 22px;
-      padding: 26px 22px;
-      max-width: 400px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
-      animation: popUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .modal-icon {
-      font-size: 2.6rem;
-      margin-bottom: 10px;
-      display: inline-block;
-      animation: bounce 1s infinite alternate;
-    }
-
-    .modal-title {
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: #ffffff;
-      margin-bottom: 8px;
-    }
-
-    .modal-desc {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      margin-bottom: 16px;
-      line-height: 1.5;
-    }
-
-    .modal-info-box {
-      background: rgba(7, 11, 20, 0.75);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 18px;
-      font-size: 0.85rem;
-      color: #94a3b8;
-      border: 1px solid var(--border-color);
-    }
-
-    .modal-info-box strong { color: var(--accent-blue); }
-
-    .modal-confirm-btn {
-      width: 100%;
-      background: #fee500;
-      color: #191919;
-      font-weight: 900;
-      font-size: 1rem;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.25); }
-    }
-    @keyframes fadeInDown {
-      from { opacity: 0; transform: translateY(-12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    @keyframes popUp {
-      from { opacity: 0; transform: scale(0.88); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    @keyframes bounce {
-      from { transform: translateY(0); }
-      to { transform: translateY(-6px); }
-    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    @keyframes popUp { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
   </style>
 </head>
+<body>
+  <div class="container">
+    <header>
+      <div class="top-pill"><span class="pulse-dot"></span> 실시간 자동 파밍 & 충전 접수</div>
+      <h1>✨ 별의모래 & 포켓코인 대행</h1>
+      <p>상품 선택 후 신청서를 작성하시면 실시간으로 승인 상태를 확인하실 수 있습니다.</p>
+    </header>
+
+    <section class="tracker-card" id="tracker-card">
+      <div class="tracker-badge" id="tracker-badge">⏳ 관리자 승인 대기중</div>
+      <div class="tracker-title" id="tracker-title">신청이 접수되었습니다!</div>
+      <p style="font-size:0.88rem; color:#cbd5e1;" id="tracker-desc">관리자가 입금 및 신청 내역을 확인 중입니다. 이 화면을 유지하시면 승인 즉시 자동으로 변경됩니다.</p>
+      
+      <div class="tracker-warning" id="tracker-warning" style="display:none;">
+        🚨 지금부터 포켓몬 GO에 절대 접속하지 말아주세요!<br>
+        <span style="font-size:0.8rem; font-weight:400;">(중간 접속 시 쿨다운 충돌 및 추가 요금이 발생합니다)</span>
+      </div>
+
+      <div class="tracker-meta">
+        <div>접수번호: <strong id="t-order-no">-</strong> | 상품: <strong id="t-product">-</strong></div>
+        <div style="margin-top:4px;">예상 대기/소요 시간: <strong id="t-wait-time" style="color:#fbbf24;">확인중</strong></div>
+      </div>
+      <button type="button" onclick="resetOrder()" style="margin-top:12px; background:transparent; border:1px solid #475569; color:#94a3b8; padding:6px 12px; border-radius:8px; font-size:0.78rem; cursor:pointer;">새 주문 신청하기</button>
+    </section>
+
+    <section class="card">
+      <h2>🪙 포켓코인 충전 (단품 선택)</h2>
+      <div class="option-list">
+        <div class="option-item coin" onclick="selectItem(this, '포켓코인 600개', '2,500원')">
+          <div><span class="item-title">600 코인</span><span class="item-sub">기본 500 + 보너스 100</span></div>
+          <span class="item-price coin-price">2,500원</span>
+        </div>
+        <div class="option-item coin" onclick="selectItem(this, '포켓코인 1,300개', '5,000원')">
+          <div><span class="item-title">1,300 코인</span><span class="item-sub">기본 1,200 + 보너스 100</span></div>
+          <span class="item-price coin-price">5,000원</span>
+        </div>
+        <div class="option-item coin" onclick="selectItem(this, '포켓코인 2,700개', '9,500원')">
+          <div><span class="item-title">2,700 코인</span><span class="item-sub">기본 2,500 + 보너스 200</span></div>
+          <span class="item-price coin-price">9,500원</span>
+        </div>
+        <div class="option-item coin" onclick="selectItem(this, '포켓코인 5,600개', '18,000원')">
+          <div><span class="item-title">5,600 코인</span><span class="item-sub">기본 5,200 + 보너스 400</span></div>
+          <span class="item-price coin-price">18,000원</span>
+        </div>
+        <div class="option-item coin" onclick="selectItem(this, '포켓코인 15,500개', '45,000원')">
+          <div><span class="item-title">15,500 코인<span class="badge">최고 효율</span></span><span class="item-sub">기본 14,500 + 보너스 1,000</span></div>
+          <span class="item-price coin-price">45,000원</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>✨ 별의모래 대리 파밍 (단품 선택)</h2>
+      <div class="option-list">
+        <div class="option-item" onclick="selectItem(this, '별의모래 300만', '4,000원')">
+          <span class="item-title">300만 모래</span><span class="item-price">4,000원</span>
+        </div>
+        <div class="option-item" onclick="selectItem(this, '별의모래 400만', '5,000원')">
+          <span class="item-title">400만 모래</span><span class="item-price">5,000원</span>
+        </div>
+        <div class="option-item" onclick="selectItem(this, '별의모래 700만', '7,500원')">
+          <span class="item-title">700만 모래</span><span class="item-price">7,500원</span>
+        </div>
+        <div class="option-item" onclick="selectItem(this, '별의모래 1,000만', '10,000원')">
+          <span class="item-title">1,000만 모래</span><span class="item-price">10,000원</span>
+        </div>
+        <div class="option-item" onclick="selectItem(this, '별의모래 1,500만', '14,500원')">
+          <span class="item-title">1,500만 모래</span><span class="item-price">14,500원</span>
+        </div>
+        <div class="option-item" onclick="selectItem(this, '별의모래 2,000만', '19,000원')">
+          <span class="item-title">2,000만 모래</span><span class="item-price">19,000원</span>
+        </div>
+        <div class="option-item" onclick="selectItem(this, '별의모래 3,000만', '28,000원')">
+          <span class="item-title">3,000만 모래<span class="badge">최고 효율</span></span><span class="item-price">28,000원</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📜 서비스 이용 약관 및 주의사항</h2>
+      <div class="terms-box">
+        <p>본 서비스를 신청하고 입금하시는 경우, 아래 모든 약관에 동의한 것으로 간주합니다.</p>
+        <h3>제1조 (계정 정지 및 제재에 대한 책임)</h3>
+        <p>1. 본 작업은 게임사의 약관에 위배될 수 있는 비공식 대리 진행 방식으로 이루어집니다.</p>
+        <p>2. 작업 중 또는 완료 이후 발생하는 계정의 일시·영구 정지, 코인 회수 및 기타 불이익에 대해 작업자는 책임을 지지 않으며, 환불 및 보상은 불가합니다.</p>
+        <h3>제2조 (작업 중 무단 접속 금지 및 기간 연장)</h3>
+        <p>1. 작업이 진행되는 동안 의뢰인은 해당 계정에 임의로 접속(로그인)해서는 안 됩니다.</p>
+        <p>2. 중간 접속으로 인한 위치 충돌, 결제 오류 및 작업 중단 시 전체 작업 기간이 연장될 수 있습니다.</p>
+        <h3>제3조 (중간 접속 시 추가 요금 및 정산 규정)</h3>
+        <p>1. 모래 파밍 중 임의 접속 확인 시 재작업을 위해 <strong>남은 수량 100만 모래당 1,000원의 추가 요금</strong>이 발생합니다. (100만 미만 올림 계산)</p>
+        <p>2. 추가 요금 미납 시 작업은 즉시 종료되며, <strong>접속 시점까지 확보된 모래 수량만 수령</strong>하는 것으로 완료됩니다. (소량 구간 정상 단가 재산정으로 환불 불가)</p>
+        <h3>제4조 (환불 및 취소 규정)</h3>
+        <p>1. 작업 시작 후 단순 변심 및 의뢰인 귀책사유(중간 접속, 비밀번호 변경 등)로 인한 환불은 불가능합니다.</p>
+      </div>
+      <div class="agree-box" onclick="document.getElementById('agree').click()">
+        <input type="checkbox" id="agree" onclick="event.stopPropagation()">
+        <label for="agree">위 이용 약관을 모두 확인했으며 이에 동의합니다.</label>
+      </div>
+    </section>
+  </div>
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="selected-summary">
+        <span>선택: <strong id="selected-name">상품을 선택해 주세요</strong></span>
+        <strong id="selected-price">0원</strong>
+      </div>
+      <button type="button" class="pay-btn" onclick="openFormModal()">🛒 구매하기 (신청서 작성)</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="form-modal">
+    <div class="modal-box">
+      <div class="modal-title">📝 작업 신청 정보 입력</div>
+      <div class="modal-sub" id="modal-selected-info">-</div>
+      <div class="form-group">
+        <label>본인 카카오톡 1:1 오픈프로필 링크 *</label>
+        <input type="url" id="input-kakao" placeholder="https://kakao.com..." required>
+      </div>
+      <div class="form-group">
+        <label>로그인 방식 / 아이디 / 비밀번호 *</label>
+        <textarea id="input-account" rows="3" placeholder="예: 구글 / example@gmail.com / 비밀번호1234&#10;(※ 작업 완료 후 반드시 비밀번호를 변경해 주세요)"></textarea>
+      </div>
+      <div class="modal-btns">
+        <button type="button" class="btn-cancel" onclick="closeFormModal()">취소</button>
+        <button type="button" class="btn-submit" id="submit-btn" onclick="submitOrder()">신청 접수하기</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const KAKAO_OPEN_CHAT_URL = "https://kakao.com";
-    const CURRENT_WAITING_COUNT = 0;
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_KEY = "sb_publishable_xjwn1mcpymoftqAgCpCxUQ_DKp7znA_";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let selectedProduct = "";
     let selectedPrice = "";
-    let selectedEstTime = "";
+    let pollInterval = null;
 
-    document.getElementById('queue-ahead').textContent = CURRENT_WAITING_COUNT + "명";
-    document.getElementById('queue-turn').textContent = (CURRENT_WAITING_COUNT + 1) + "번 (즉시 가능)";
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedOrderNo = localStorage.getItem("chikeo_order_no");
+      if (savedOrderNo) {
+        startTracking(savedOrderNo);
+      }
+    });
 
-    function selectItem(el, name, price, estTime) {
+    function selectItem(el, name, price) {
       document.querySelectorAll('.option-item').forEach(item => item.classList.remove('selected'));
       el.classList.add('selected');
-
       selectedProduct = name;
       selectedPrice = price;
-      selectedEstTime = estTime;
-
       document.getElementById('selected-name').textContent = name;
       document.getElementById('selected-price').textContent = price;
-      document.getElementById('queue-time').textContent = estTime;
     }
 
-    function openStartModal() {
-      if (!selectedProduct) {
-        alert("먼저 원하시는 상품(코인 또는 모래)을 하나 선택해 주세요.");
-        return;
-      }
-      if (!document.getElementById('agree').checked) {
-        alert("이용 약관 동의 체크박스를 먼저 선택해 주세요.");
-        return;
-      }
-
-      const isCoin = selectedProduct.includes("코인");
-      document.getElementById('modal-title-text').textContent = isCoin
-        ? "고객님의 코인 충전이 시작되었습니다!"
-        : "고객님의 별모작이 시작되었습니다!";
-
-      document.getElementById('modal-product').textContent = `${selectedProduct} (${selectedPrice})`;
-      document.getElementById('modal-turn').textContent = (CURRENT_WAITING_COUNT + 1) + "번 (대기 없음 · 즉시 시작)";
-      document.getElementById('modal-time').textContent = selectedEstTime;
-
-      document.getElementById('start-modal').style.display = "flex";
+    function openFormModal() {
+      if (!selectedProduct) { alert("먼저 원하시는 상품을 하나 선택해 주세요."); return; }
+      if (!document.getElementById('agree').checked) { alert("이용 약관 동의 체크박스를 먼저 선택해 주세요."); return; }
+      document.getElementById('modal-selected-info').textContent = `${selectedProduct} (${selectedPrice})`;
+      document.getElementById('form-modal').style.display = "flex";
     }
 
-    function goChat() {
-      window.location.href = KAKAO_OPEN_CHAT_URL;
+    function closeFormModal() {
+      document.getElementById('form-modal').style.display = "none";
+    }
+
+    async function submitOrder() {
+      const kakao = document.getElementById('input-kakao').value.trim();
+      const account = document.getElementById('input-account').value.trim();
+      if (!kakao || !account) { alert("오픈프로필 링크와 계정 정보를 모두 입력해 주세요."); return; }
+
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = "접수 중...";
+
+      const orderNo = "#" + Math.floor(1000 + Math.random() * 9000);
+      const { error } = await sb.from('orders').insert([{
+        order_no: orderNo,
+        product: selectedProduct,
+        price: selectedPrice,
+        kakao_link: kakao,
+        account_info: account,
+        status: '대기중',
+        wait_time: '관리자 확인중'
+      }]);
+
+      btn.disabled = false;
+      btn.textContent = "신청 접수하기";
+
+      if (error) {
+        alert("접수 중 오류가 발생했습니다: " + error.message);
+        return;
+      }
+
+      localStorage.setItem("chikeo_order_no", orderNo);
+      closeFormModal();
+      startTracking(orderNo);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function startTracking(orderNo) {
+      const card = document.getElementById('tracker-card');
+      card.style.display = "block";
+      document.getElementById('t-order-no').textContent = orderNo;
+
+      const checkStatus = async () => {
+        const { data, error } = await sb.from('orders').select('*').eq('order_no', orderNo).single();
+        if (error || !data) return;
+
+        document.getElementById('t-product').textContent = `${data.product} (${data.price})`;
+        document.getElementById('t-wait-time').textContent = data.wait_time;
+
+        const badge = document.getElementById('tracker-badge');
+        const title = document.getElementById('tracker-title');
+        const desc = document.getElementById('tracker-desc');
+        const warn = document.getElementById('tracker-warning');
+
+        if (data.status === '대기중') {
+          card.className = "tracker-card";
+          badge.textContent = "⏳ 관리자 승인 대기중";
+          title.textContent = "신청이 접수되었습니다!";
+          desc.textContent = "관리자가 신청 내역을 확인 중입니다. 승인 시 화면이 자동으로 바뀝니다.";
+          warn.style.display = "none";
+        } else if (data.status === '승인됨') {
+          card.className = "tracker-card approved";
+          badge.textContent = "🚀 접수 완료 · 작업 진행중";
+          title.textContent = "접수가 승인되었습니다!";
+          desc.textContent = "작업이 배정되어 진행 중입니다. 완료 시 입력하신 오픈프로필로 연락드립니다.";
+          warn.style.display = "block";
+        } else if (data.status === '완료됨') {
+          card.className = "tracker-card completed";
+          badge.textContent = "✅ 작업 최종 완료";
+          title.textContent = "요청하신 작업이 완료되었습니다!";
+          desc.textContent = "입력하신 카카오톡 오픈프로필로 완료 안내를 보내드렸습니다. 확인 후 접속해 주세요!";
+          warn.style.display = "none";
+          clearInterval(pollInterval);
+        }
+      };
+
+      await checkStatus();
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(checkStatus, 4000);
+    }
+
+    function resetOrder() {
+      localStorage.removeItem("chikeo_order_no");
+      clearInterval(pollInterval);
+      document.getElementById('tracker-card').style.display = "none";
     }
   </script>
 </body>
