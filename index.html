@@ -69,8 +69,9 @@
     .modal-sub { font-size: 0.84rem; color: #94a3b8; text-align: center; margin-bottom: 16px; }
     .form-group { margin-bottom: 13px; text-align: left; }
     .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
-    .form-group input, .form-group textarea { width: 100%; background: #070b14; border: 1px solid #334155; color: #fff; padding: 12px; border-radius: 10px; font-size: 0.92rem; outline: none; }
-    .form-group input:focus, .form-group textarea:focus { border-color: var(--accent-blue); }
+    .form-group input { width: 100%; background: #070b14; border: 1px solid #334155; color: #fff; padding: 12px; border-radius: 10px; font-size: 0.92rem; outline: none; }
+    .form-group input:focus { border-color: var(--accent-blue); }
+    .safe-note { font-size: 0.76rem; color: #38bdf8; background: rgba(56, 189, 248, 0.1); padding: 8px 10px; border-radius: 8px; margin-top: 6px; }
     .modal-btns { display: flex; gap: 8px; margin-top: 16px; }
     .btn-cancel { flex: 1; background: #334155; color: #fff; font-weight: 700; padding: 13px; border: none; border-radius: 12px; cursor: pointer; }
     .btn-submit { flex: 2; background: #38bdf8; color: #0f172a; font-weight: 900; padding: 13px; border: none; border-radius: 12px; cursor: pointer; }
@@ -90,15 +91,13 @@
     <section class="tracker-card" id="tracker-card">
       <div class="tracker-badge" id="tracker-badge">⏳ 관리자 승인 대기중</div>
       <div class="tracker-title" id="tracker-title">신청이 접수되었습니다!</div>
-      <p style="font-size:0.88rem; color:#cbd5e1;" id="tracker-desc">관리자가 입금 및 신청 내역을 확인 중입니다. 이 화면을 유지하시면 승인 즉시 자동으로 변경됩니다.</p>
+      <p style="font-size:0.88rem; color:#cbd5e1;" id="tracker-desc">관리자가 신청 내역을 확인 중입니다. 이 화면을 유지하시면 승인 즉시 자동으로 변경됩니다.</p>
       
-      <div class="tracker-warning" id="tracker-warning" style="display:none;">
-        🚨 지금부터 포켓몬 GO에 절대 접속하지 말아주세요!<br>
-        <span style="font-size:0.8rem; font-weight:400;">(중간 접속 시 쿨다운 충돌 및 추가 요금이 발생합니다)</span>
-      </div>
+      <div class="tracker-warning" id="tracker-warning" style="display:none;"></div>
 
       <div class="tracker-meta">
-        <div>접수번호: <strong id="t-order-no">-</strong> | 상품: <strong id="t-product">-</strong></div>
+        <div>접수번호: <strong id="t-order-no">-</strong> (<strong id="t-nickname">-</strong> 님)</div>
+        <div style="margin-top:4px;">선택 상품: <strong id="t-product">-</strong></div>
         <div style="margin-top:4px;">예상 대기/소요 시간: <strong id="t-wait-time" style="color:#fbbf24;">확인중</strong></div>
       </div>
       <button type="button" onclick="resetOrder()" style="margin-top:12px; background:transparent; border:1px solid #475569; color:#94a3b8; padding:6px 12px; border-radius:8px; font-size:0.78rem; cursor:pointer;">새 주문 신청하기</button>
@@ -194,12 +193,13 @@
       <div class="modal-title">📝 작업 신청 정보 입력</div>
       <div class="modal-sub" id="modal-selected-info">-</div>
       <div class="form-group">
-        <label>본인 카카오톡 1:1 오픈프로필 링크 *</label>
-        <input type="url" id="input-kakao" placeholder="https://kakao.com..." required>
+        <label>본인 닉네임 (오픈채팅 또는 인게임 닉네임) *</label>
+        <input type="text" id="input-nickname" placeholder="예: 치크봇팬" required>
       </div>
       <div class="form-group">
-        <label>로그인 방식 / 아이디 / 비밀번호 *</label>
-        <textarea id="input-account" rows="3" placeholder="예: 구글 / example@gmail.com / 비밀번호1234&#10;(※ 작업 완료 후 반드시 비밀번호를 변경해 주세요)"></textarea>
+        <label>본인 카카오톡 1:1 오픈프로필 링크 *</label>
+        <input type="url" id="input-kakao" placeholder="https://kakao.com..." required>
+        <div class="safe-note">🔒 보안을 위해 계정 아이디·비밀번호는 1:1 오픈채팅방에서만 안전하게 전달받습니다.</div>
       </div>
       <div class="modal-btns">
         <button type="button" class="btn-cancel" onclick="closeFormModal()">취소</button>
@@ -248,9 +248,9 @@
     }
 
     async function submitOrder() {
+      const nickname = document.getElementById('input-nickname').value.trim();
       const kakao = document.getElementById('input-kakao').value.trim();
-      const account = document.getElementById('input-account').value.trim();
-      if (!kakao || !account) { alert("오픈프로필 링크와 계정 정보를 모두 입력해 주세요."); return; }
+      if (!nickname || !kakao) { alert("닉네임과 오픈프로필 링크를 모두 입력해 주세요."); return; }
 
       const btn = document.getElementById('submit-btn');
       btn.disabled = true;
@@ -266,7 +266,7 @@
             product: selectedProduct,
             price: selectedPrice,
             kakao_link: kakao,
-            account_info: account,
+            account_info: nickname,
             status: '대기중',
             wait_time: '관리자 확인중'
           }])
@@ -296,7 +296,9 @@
           const rows = await res.json();
           if (!rows || rows.length === 0) return;
           const data = rows[0];
+          const nick = data.account_info || "고객";
 
+          document.getElementById('t-nickname').textContent = nick;
           document.getElementById('t-product').textContent = `${data.product} (${data.price})`;
           document.getElementById('t-wait-time').textContent = data.wait_time;
 
@@ -308,19 +310,20 @@
           if (data.status === '대기중') {
             card.className = "tracker-card";
             badge.textContent = "⏳ 관리자 승인 대기중";
-            title.textContent = "신청이 접수되었습니다!";
+            title.textContent = `${nick}님, 신청이 접수되었습니다!`;
             desc.textContent = "관리자가 신청 내역을 확인 중입니다. 승인 시 화면이 자동으로 바뀝니다.";
             warn.style.display = "none";
           } else if (data.status === '승인됨') {
             card.className = "tracker-card approved";
             badge.textContent = "🚀 접수 완료 · 작업 진행중";
-            title.textContent = "접수가 승인되었습니다!";
-            desc.textContent = "작업이 배정되어 진행 중입니다. 완료 시 입력하신 오픈프로필로 연락드립니다.";
+            title.textContent = `${nick}님, 작업이 시작되었습니다!`;
+            desc.textContent = "완료 시 입력하신 카카오톡 오픈프로필로 바로 연락드립니다.";
+            warn.innerHTML = `🚨 <strong>${nick}님, 지금부터 포켓몬 GO에 절대 접속하지 말아주세요!</strong><br><span style="font-size:0.8rem; font-weight:400;">(중간 접속 시 쿨다운 충돌 및 추가 요금이 발생합니다)</span>`;
             warn.style.display = "block";
           } else if (data.status === '완료됨') {
             card.className = "tracker-card completed";
             badge.textContent = "✅ 작업 최종 완료";
-            title.textContent = "요청하신 작업이 완료되었습니다!";
+            title.textContent = `${nick}님, 작업이 완료되었습니다!`;
             desc.textContent = "입력하신 카카오톡 오픈프로필로 완료 안내를 보내드렸습니다. 확인 후 접속해 주세요!";
             warn.style.display = "none";
             clearInterval(pollInterval);
